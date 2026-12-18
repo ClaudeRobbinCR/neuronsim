@@ -42,6 +42,8 @@ The first public release. Everything below ships in this version.
   security policy, changelog, issue/PR templates, CI, and a release workflow.
 - `docs/CURRICULUM.md` with a classroom guide and `docs/DESIGN.md` with design
   notes and architecture.
+- `dist/NeuroSim-web.zip` packaging the offline web version alongside
+  `dist/NeuroSim.zip` for the desktop app.
 
 ### Changed
 

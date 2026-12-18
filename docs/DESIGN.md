@@ -212,8 +212,9 @@ always zero and reset when the dataset or bias toggle changes.
   enabled for accessibility. A single-instance mutex prevents duplicate
   windows.
 - `build.ps1` compiles to `dist\app`, trims `.pdb`/`runtimes`/WPF WebView2 DLLs,
-  copies `wwwroot` to `dist\web`, and zips the app to `dist\NeuroSim.zip`.
-  `-Shortcut` is opt-in; `BUILD.bat` passes it.
+  copies `wwwroot` to `dist\web`, and zips the app to `dist\NeuroSim.zip` and
+  the web files to `dist\NeuroSim-web.zip`. `-Shortcut` is opt-in; `BUILD.bat`
+  passes it.
 
 ## 5. Motion and feedback
 

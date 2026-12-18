@@ -48,6 +48,10 @@ $zip = Join-Path $dist 'NeuroSim.zip'
 Compress-Archive -Path (Join-Path $app '*') -DestinationPath $zip -Force
 Write-Host "Zip: $zip ($([math]::Round((Get-Item $zip).Length/1KB)) KB)" -ForegroundColor Green
 
+$webZip = Join-Path $dist 'NeuroSim-web.zip'
+Compress-Archive -Path (Join-Path $web '*') -DestinationPath $webZip -Force
+Write-Host "Web zip: $webZip ($([math]::Round((Get-Item $webZip).Length/1KB)) KB)" -ForegroundColor Green
+
 if ($Shortcut) {
     $desktop = [Environment]::GetFolderPath('Desktop')
     $lnk = Join-Path $desktop 'NeuroSim.lnk'

@@ -86,7 +86,7 @@ Download `NeuroSim.zip` from the [latest release](https://github.com/ClaudeRobbi
 
 ### Option 2 — Web version, no install
 
-Open [`src/NeuroSim/wwwroot/index.html`](src/NeuroSim/wwwroot/index.html) directly in Edge, Chrome, or Firefox. It works straight from `file://`, fully offline. After building, `dist/web/index.html` is an identical copy.
+Open [`src/NeuroSim/wwwroot/index.html`](src/NeuroSim/wwwroot/index.html) directly in Edge, Chrome, or Firefox. It works straight from `file://`, fully offline. After building, `dist/web/index.html` is an identical copy, and `dist/NeuroSim-web.zip` packages those files for sharing.
 
 ### Option 3 — Build from source
 
@@ -96,7 +96,7 @@ Prerequisites: Windows with the [.NET SDK](https://dotnet.microsoft.com/download
 git clone https://github.com/ClaudeRobbinCR/neuronsim.git
 cd neuronsim
 
-.\build.ps1            # builds dist\app\NeuroSim.exe, dist\web\index.html, dist\NeuroSim.zip
+.\build.ps1            # builds dist\app\NeuroSim.exe, dist\web\index.html, dist\NeuroSim.zip, dist\NeuroSim-web.zip
 .\build.ps1 -Shortcut  # same, plus a Desktop shortcut
 ```
 
