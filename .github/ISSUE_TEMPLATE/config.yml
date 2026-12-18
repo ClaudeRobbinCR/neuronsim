@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/ClaudeRobbinCR/neuronsim/security/advisories/new
+    about: Please report vulnerabilities privately, not as public issues.
+  - name: Contributing guide
+    url: https://github.com/ClaudeRobbinCR/neuronsim/blob/master/CONTRIBUTING.md
+    about: Development setup, code style, and how to add a mission.

@@ -1,0 +1,35 @@
+name: Feature or lesson idea
+description: Suggest a mission, workspace improvement, or explanation.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard to understand today?
+      description: Describe the learner's problem, not just the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should we add or change?
+      description: A mission, interaction, visualization, or copy change.
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Who is this for?
+      options:
+        - Complete beginner
+        - Student who knows some algebra
+        - Teacher / classroom use
+        - Contributor / developer
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to teach the same idea, or existing modes that nearly cover it.

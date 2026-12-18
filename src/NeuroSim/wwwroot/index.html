@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="NeuroSim is an offline, interactive lab for learning how neurons, perceptrons, and tiny neural networks work.">
+<meta name="theme-color" content="#0C1018">
+<title>NeuroSim — Neuron Lab</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="NeuroSim home" role="button" tabindex="0" aria-label="NeuroSim home">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none">
+          <rect x="3" y="3" width="42" height="42" rx="12" fill="#182033" stroke="#3A4A72"/>
+          <line x1="12" y1="14" x2="21" y2="21" stroke="#2DD4E4" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="12" y1="34" x2="21" y2="27" stroke="#FB7185" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="28" y1="24" x2="37" y2="14" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="28" y1="24" x2="37" y2="34" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="11" cy="13" r="3.5" fill="#2DD4E4"/><circle cx="11" cy="35" r="3.5" fill="#FB7185"/>
+          <circle cx="24" cy="24" r="6" fill="#A78BFA"/>
+          <circle cx="38" cy="13" r="3.5" fill="#4ADE80"/><circle cx="38" cy="35" r="3.5" fill="#FBBF24"/>
+        </svg>
+      </div>
+      <div class="brand-name">Neuro<span>Sim</span></div>
+      <div class="brand-tag">neuron lab</div>
+    </div>
+
+    <nav class="mode-nav" id="modeNav" aria-label="Workspace">
+      <button class="mode-tab active" data-mode="neuron" aria-pressed="true"><span class="mode-ic" aria-hidden="true">◉</span>Neuron</button>
+      <button class="mode-tab" data-mode="perceptron" aria-pressed="false"><span class="mode-ic" aria-hidden="true">⊳</span>Perceptron</button>
+      <button class="mode-tab" data-mode="network" aria-pressed="false"><span class="mode-ic" aria-hidden="true">⬡</span>Network</button>
+      <button class="mode-tab" data-mode="activations" aria-pressed="false"><span class="mode-ic" aria-hidden="true">ƒ</span>Activations</button>
+      <button class="mode-tab" data-mode="learn" aria-pressed="false"><span class="mode-ic" aria-hidden="true">◈</span>Learn</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="progress-pill" id="progressPill" title="Missions completed">
+        <span class="progress-dot"></span>
+        <span id="progressText">0 / 10 missions</span>
+      </div>
+      <button class="icon-btn" id="btnHelp" aria-label="About and keyboard shortcuts" title="About &amp; shortcuts">?</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- LEFT RAIL: MISSIONS -->
+    <aside class="rail left-rail">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">MISSIONS</div>
+          <div class="panel-sub" id="missionModeLabel">learn by doing</div>
+          <button class="btn ghost xs head-action" id="btnResetProgress" title="Clear all mission progress">Reset</button>
+        </div>
+        <div class="panel-body mission-list" id="missionList"></div>
+      </div>
+      <div class="panel hint-panel">
+        <div class="panel-head"><div class="panel-title">HINT</div></div>
+        <div class="panel-body">
+          <p id="hintText" class="hint-text">Pick a mission. Then use the workspace to hit the goal — the check turns green automatically.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: STAGE -->
+    <section class="stage">
+
+      <!-- NEURON MODE -->
+      <div class="mode-view active" id="mode-neuron">
+        <div class="stage-head">
+          <div>
+            <div class="eyebrow">WORKSPACE / SINGLE NEURON</div>
+            <h1 class="stage-title">Build a neuron’s decision</h1>
+            <p class="stage-sub">Drag the sliders. Watch the signal flow: inputs × weights + bias → <span class="mono">z</span> → activation → output.</p>
+          </div>
+          <div class="stage-actions">
+            <button class="btn ghost" id="btnNeuronReset">Reset</button>
+            <button class="btn primary" id="btnPulse">▶ Fire signal</button>
+          </div>
+        </div>
+
+        <div class="neuron-layout">
+          <div class="col-stack">
+            <div class="panel canvas-panel">
+              <div class="panel-head">
+                <div class="panel-title">SIGNAL FLOW</div>
+                <div class="panel-sub">live diagram</div>
+              </div>
+              <div class="panel-body canvas-body">
+                <svg id="neuronSvg" viewBox="0 0 640 340" role="img" aria-label="Neuron diagram showing inputs, weights, sum, activation and output"></svg>
+                <div class="flow-legend">
+                  <span><i class="swatch cyan"></i>positive / pushes up</span>
+                  <span><i class="swatch rose"></i>negative / pulls down</span>
+                  <span><i class="swatch dim"></i>near zero = weak</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel curve-panel">
+              <div class="panel-head"><div class="panel-title">ACTIVATION CURVE</div><div class="panel-sub">the dot = your current z</div></div>
+              <div class="panel-body"><canvas id="curveCanvas" height="190"></canvas></div>
+            </div>
+          </div>
+
+          <div class="panel controls-panel">
+            <div class="panel-head"><div class="panel-title">CONTROLS</div><div class="panel-sub">drag to change the neuron</div></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-label">INPUTS <span class="muted">(what comes in)</span></div>
+                <div id="inputSliders"></div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-label">WEIGHTS <span class="muted">(importance &amp; direction)</span></div>
+                <div id="weightSliders"></div>
+                <div class="slider-row compact">
+                  <label class="sl-label bias-label" for="biasSlider">bias <span class="sl-key">b</span></label>
+                  <input type="range" id="biasSlider" min="-3" max="3" step="0.1" value="-0.3">
+                  <output class="sl-val" id="biasVal" for="biasSlider">-0.30</output>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-label">ACTIVATION <span class="muted">(the bend)</span></div>
+                <div class="seg" id="actSeg">
+                  <button data-act="sigmoid" class="active" aria-pressed="true">Sigmoid</button>
+                  <button data-act="relu" aria-pressed="false">ReLU</button>
+                  <button data-act="tanh" aria-pressed="false">Tanh</button>
+                  <button data-act="step" aria-pressed="false">Step</button>
+                </div>
+                <p class="micro-note" id="actNote"></p>
+              </div>
+              <div class="preset-row">
+                <span class="preset-label">Presets</span>
+                <button class="chip" data-preset="and">AND gate</button>
+                <button class="chip" data-preset="or">OR gate</button>
+                <button class="chip" data-preset="not">NOT</button>
+                <button class="chip" data-preset="off">all off</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel eq-panel">
+          <div class="panel-head"><div class="panel-title">THE MATH (LIVE)</div><div class="panel-sub">this is all a neuron does</div></div>
+          <div class="panel-body eq-body">
+            <div class="eq-line" id="eqLine"></div>
+            <div class="eq-readouts">
+              <div class="readout">
+                <div class="readout-label">weighted sum <span class="mono">z</span></div>
+                <div class="readout-value" id="zVal">0.84</div>
+              </div>
+              <div class="readout-arrow">→ <span id="actNameInline">sigmoid</span> →</div>
+              <div class="readout">
+                <div class="readout-label">output <span class="mono">a = f(z)</span></div>
+                <div class="meter" role="presentation"><div class="meter-fill" id="outMeter"></div></div>
+                <div class="readout-value" id="aVal">0.698</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERCEPTRON MODE -->
+      <div class="mode-view" id="mode-perceptron">
+        <div class="stage-head">
+          <div>
+            <div class="eyebrow">WORKSPACE / PERCEPTRON</div>
+            <h1 class="stage-title">Teach a perceptron to decide</h1>
+            <p class="stage-sub">The simplest learning machine: multiply, add, threshold — and when it is wrong, nudge the weights. No calculus needed.</p>
+          </div>
+          <div class="stage-actions">
+            <button class="btn ghost" id="btnPercReset">Reset weights</button>
+            <button class="btn" id="btnPercStep">Step example</button>
+            <button class="btn" id="btnPercEpoch">Run epoch</button>
+            <button class="btn primary" id="btnPercTrain">▶ Train</button>
+            <button class="btn danger" id="btnPercStop" disabled>■ Stop</button>
+          </div>
+        </div>
+
+        <div class="neuron-layout">
+          <div class="col-stack">
+            <div class="panel canvas-panel">
+              <div class="panel-head">
+                <div class="panel-title">PERCEPTRON</div>
+                <div class="panel-sub" id="percSub">2 inputs → sum → step → decision</div>
+              </div>
+              <div class="panel-body canvas-body">
+                <svg id="percSvg" viewBox="0 0 640 320" role="img" aria-label="Perceptron diagram: two inputs, weights, sum, step threshold and output"></svg>
+                <div class="flow-legend">
+                  <span><i class="swatch cyan"></i>positive weight / predict 1</span>
+                  <span><i class="swatch rose"></i>negative weight</span>
+                  <span><i class="swatch amber"></i>current example &amp; bias</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">DECISION BOUNDARY</div><div class="panel-sub">the line the perceptron draws</div></div>
+              <div class="panel-body">
+                <canvas id="percBoundaryCanvas" height="260"></canvas>
+                <p class="micro-note">Violet = predicted 0, cyan = predicted 1. Points are the training examples; the ring marks the last one processed. If one straight line can separate the classes, the perceptron will find it.</p>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><div class="panel-title">TRAINING HISTORY</div><div class="panel-sub">mistakes per epoch — zero means solved</div></div>
+              <div class="panel-body">
+                <canvas id="percHistoryCanvas" height="170"></canvas>
+                <p class="micro-note" id="percHistoryNote">Run an epoch to record how many examples were wrong.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel controls-panel">
+            <div class="panel-head"><div class="panel-title">TRAIN</div><div class="panel-sub">pick a task, then step or train</div></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-label">DATASET</div>
+                <div class="preset-row wrap" id="percPresets">
+                  <button class="chip active" data-perc="and">AND</button>
+                  <button class="chip" data-perc="or">OR</button>
+                  <button class="chip" data-perc="nand">NAND</button>
+                  <button class="chip" data-perc="xor">XOR (not separable)</button>
+                </div>
+                <p class="micro-note" id="percDatasetNote"></p>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-label">LEARNING RATE <span class="muted">(how big each nudge is)</span></div>
+                <div class="slider-row compact">
+                  <label class="sl-label" for="percLrSlider">rate <span class="sl-key">η</span></label>
+                  <input type="range" id="percLrSlider" min="0.05" max="1" step="0.05" value="0.1">
+                  <output class="sl-val" id="percLrVal" for="percLrSlider">0.10</output>
+                </div>
+                <label class="check-row" for="percBias">
+                  <input type="checkbox" id="percBias" checked>
+                  <span>update bias <span class="muted">(shifts the threshold)</span></span>
+                </label>
+                <p class="micro-note" id="percBiasNote">Bias lets the line move away from the origin.</p>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-label">LEARNING RULE</div>
+                <div class="rule-box">
+                  <div>if correct → <b>do nothing</b></div>
+                  <div>if wrong → <b>w ← w + η (y − ŷ) x</b></div>
+                  <div class="rule-indent"><b>b ← b + η (y − ŷ)</b></div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-label">LIVE OBSERVATION</div>
+                <div class="obs-box" id="percObs"></div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-label">EXAMPLES</div>
+                <div id="percTable"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NETWORK MODE -->
+      <div class="mode-view" id="mode-network">
+        <div class="stage-head">
+          <div>
+            <div class="eyebrow">WORKSPACE / NETWORK BUILDER</div>
+            <h1 class="stage-title">Wire neurons into a network</h1>
+            <p class="stage-sub">Layers = groups of neurons. Hidden layers invent features. Train with backpropagation to bend the decision boundary.</p>
+          </div>
+          <div class="stage-actions">
+            <button class="btn ghost" id="btnNetReset">Reset</button>
+            <button class="btn" id="btnStepNet">Step epoch</button>
+            <button class="btn primary" id="btnTrain">▶ Train</button>
+            <button class="btn danger" id="btnStop" disabled>■ Stop</button>
+          </div>
+        </div>
+
+        <div class="net-layout">
+          <div class="panel canvas-panel">
+            <div class="panel-head">
+              <div class="panel-title">NETWORK</div>
+              <div class="panel-sub" id="netArchLabel">2 → 3 → 1</div>
+            </div>
+            <div class="panel-body canvas-body">
+              <svg id="netSvg" viewBox="0 0 760 380" role="img" aria-label="Neural network diagram"></svg>
+              <div class="flow-legend">
+                <span><i class="swatch cyan"></i>positive weight</span>
+                <span><i class="swatch rose"></i>negative weight</span>
+                <span>thickness = strength</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel controls-panel">
+            <div class="panel-head"><div class="panel-title">BUILD</div><div class="panel-sub">shape the network</div></div>
+            <div class="panel-body">
+              <div class="control-group">
+                <div class="control-group-label">PRESET</div>
+                <div class="preset-row wrap">
+                  <button class="chip active" data-netpreset="xor">XOR (solved)</button>
+                  <button class="chip" data-netpreset="xor_fail">XOR (no hidden) fails</button>
+                  <button class="chip" data-netpreset="and">AND gate</button>
+                  <button class="chip" data-netpreset="or">OR gate</button>
+                  <button class="chip" data-netpreset="circle">Circle (needs hidden)</button>
+                  <button class="chip" data-netpreset="deep">Deeper (2-3-2-1)</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-group-label">LAYERS</div>
+                <div class="btn-row">
+                  <button class="btn ghost sm" id="btnAddLayer">+ hidden layer</button>
+                  <button class="btn ghost sm" id="btnRemoveLayer">− hidden layer</button>
+                </div>
+                <div class="btn-row" style="margin-top:8px">
+                  <button class="btn ghost sm" id="btnAddNode">+ neuron</button>
+                  <button class="btn ghost sm" id="btnRemoveNode">− neuron</button>
+                </div>
+                <p class="micro-note">Edits apply to the last hidden layer. A <b>dense</b> layer connects every neuron to every next-layer neuron.</p>
+              </div>
+              <div class="control-group">
+                <div class="control-group-label">TRAINING</div>
+                <div class="slider-row compact">
+                  <label class="sl-label" for="lrSlider">learn rate</label>
+                  <input type="range" id="lrSlider" min="0.01" max="1.0" step="0.01" value="0.30">
+                  <output class="sl-val" id="lrVal" for="lrSlider">0.30</output>
+                </div>
+                <div class="slider-row compact">
+                  <label class="sl-label" for="speedSlider">speed</label>
+                  <input type="range" id="speedSlider" min="1" max="32" step="1" value="8">
+                  <output class="sl-val" id="speedVal" for="speedSlider">8×</output>
+                </div>
+                <div class="stat-grid">
+                  <div class="stat"><div class="stat-k">epoch</div><div class="stat-v" id="statEpoch">0</div></div>
+                  <div class="stat"><div class="stat-k">loss</div><div class="stat-v" id="statLoss">—</div></div>
+                  <div class="stat"><div class="stat-k">accuracy</div><div class="stat-v" id="statAcc">—</div></div>
+                </div>
+                <div class="net-meta">
+                  <span>params <b id="statParams">—</b></span>
+                  <span id="netNote"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="net-bottom">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">DECISION BOUNDARY</div><div class="panel-sub">what the network learned (2 inputs)</div></div>
+            <div class="panel-body"><canvas id="boundaryCanvas" height="260"></canvas>
+              <p class="micro-note">Violet = class 0, cyan = class 1. Points are the training data. Watch the boundary bend as it trains.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">LOSS (ERROR)</div><div class="panel-sub">lower is better</div></div>
+            <div class="panel-body"><canvas id="lossCanvas" height="260"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVATIONS MODE -->
+      <div class="mode-view" id="mode-activations">
+        <div class="stage-head">
+          <div>
+            <div class="eyebrow">WORKSPACE / ACTIVATION FUNCTIONS</div>
+            <h1 class="stage-title">The bend that gives networks power</h1>
+            <p class="stage-sub">An activation turns a raw number <span class="mono">z</span> into an output. Without a bend, stacked layers collapse into one straight line.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">COMPARE FUNCTIONS</div>
+            <div class="panel-sub">drag on the plot or use the slider</div>
+            <button class="btn ghost xs head-action" id="btnShowDeriv" aria-pressed="false">Show slopes f′(z)</button>
+          </div>
+          <div class="panel-body">
+            <div class="act-toggles" id="actToggles"></div>
+            <canvas id="actCanvas" height="340"></canvas>
+            <div class="slider-row" style="max-width:520px;margin-top:10px">
+              <label class="sl-label" for="actZ">z</label>
+              <input type="range" id="actZ" min="-6" max="6" step="0.1" value="1.0">
+              <output class="sl-val" id="actZVal" for="actZ">1.00</output>
+            </div>
+            <div class="act-readouts" id="actReadouts"></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head"><div class="panel-title">WHY IT MATTERS</div></div>
+          <div class="panel-body info-grid">
+            <div class="info-card"><div class="info-ic" style="color:#2DD4E4">σ</div><div><b>Sigmoid</b><p>Smooth 0..1. Great for "how confident?" Saturates at edges → vanishing gradient.</p></div></div>
+            <div class="info-card"><div class="info-ic" style="color:#4ADE80">⌐</div><div><b>ReLU</b><p>Keeps positives, zeros negatives. Fast, simple, the deep-learning default.</p></div></div>
+            <div class="info-card"><div class="info-ic" style="color:#A78BFA">∿</div><div><b>Tanh</b><p>Zero-centered (−1..1). Like sigmoid but balanced around 0.</p></div></div>
+            <div class="info-card"><div class="info-ic" style="color:#FB7185">⎍</div><div><b>Step</b><p>On/off logic. Perfect for gates — but gradient is zero, so you can't train it by gradient descent.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEARN MODE -->
+      <div class="mode-view" id="mode-learn">
+        <div class="stage-head">
+          <div>
+            <div class="eyebrow">LEARN / THE BIG PICTURE</div>
+            <h1 class="stage-title">From a neuron to a network</h1>
+            <p class="stage-sub">The whole subject in one screen: one neuron, one learning rule, then layers. Open any card to play with the idea.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">LEARNING PATH</div><div class="panel-sub">in the order that makes it click</div></div>
+          <div class="panel-body">
+            <div class="path-grid">
+              <div class="path-card">
+                <div class="path-num">1</div>
+                <div class="path-body">
+                  <b>Single neuron</b>
+                  <p>Inputs × weights + bias → activation. The atom every network is built from.</p>
+                  <button class="btn ghost sm" data-open-mode="neuron">Open Neuron</button>
+                </div>
+              </div>
+              <div class="path-card">
+                <div class="path-num">2</div>
+                <div class="path-body">
+                  <b>Perceptron</b>
+                  <p>A neuron that learns from its mistakes. The original 1958 learning machine — no calculus required.</p>
+                  <button class="btn ghost sm" data-open-mode="perceptron">Open Perceptron</button>
+                </div>
+              </div>
+              <div class="path-card">
+                <div class="path-num">3</div>
+                <div class="path-body">
+                  <b>Network</b>
+                  <p>Stack neurons in layers and train with backpropagation. Watch the boundary bend.</p>
+                  <button class="btn ghost sm" data-open-mode="network">Open Network</button>
+                </div>
+              </div>
+              <div class="path-card">
+                <div class="path-num">4</div>
+                <div class="path-body">
+                  <b>Activations</b>
+                  <p>See the bends that make depth useful — and why a linear stack is still one line.</p>
+                  <button class="btn ghost sm" data-open-mode="activations">Open Activations</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="learn-grid">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">THE MATH IN ONE PLACE</div><div class="panel-sub">every workspace uses these six lines</div></div>
+            <div class="panel-body">
+              <div class="formula-grid">
+                <div class="formula">
+                  <div class="formula-k">Neuron sum</div>
+                  <div class="formula-v">z = Σ wᵢxᵢ + b</div>
+                  <p>Multiply each input by its weight, add them up, add the bias.</p>
+                </div>
+                <div class="formula">
+                  <div class="formula-k">Activation</div>
+                  <div class="formula-v">a = f(z)</div>
+                  <p>The bend. Sigmoid squashes to 0..1; ReLU keeps positives.</p>
+                </div>
+                <div class="formula">
+                  <div class="formula-k">Loss</div>
+                  <div class="formula-v">L = (a − y)²</div>
+                  <p>How wrong the output is. Training tries to make this small.</p>
+                </div>
+                <div class="formula">
+                  <div class="formula-k">Perceptron update</div>
+                  <div class="formula-v">w ← w + η(y − ŷ)x</div>
+                  <p>Only when wrong. Bigger η makes bigger nudges.</p>
+                </div>
+                <div class="formula">
+                  <div class="formula-k">Gradient descent</div>
+                  <div class="formula-v">w ← w − η ∂L/∂w</div>
+                  <p>Move each weight against the slope of the error.</p>
+                </div>
+                <div class="formula">
+                  <div class="formula-k">Backpropagation</div>
+                  <div class="formula-v">δ = error × f′(z)</div>
+                  <p>Pass the blame backwards, layer by layer.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">KEY IDEAS</div></div>
+            <div class="panel-body">
+              <ul class="key-list">
+                <li><b>Dense layer</b> — every neuron connects to every neuron in the next layer.</li>
+                <li><b>Hidden layer</b> — layers between input and output; they invent useful internal features.</li>
+                <li><b>Parameters</b> — the weights + biases (the knobs learning tunes).</li>
+                <li><b>Learning</b> — measure error (loss), then nudge parameters to reduce it.</li>
+                <li><b>Why non-linear?</b> — without an activation bend, many layers collapse into one linear function.</li>
+                <li><b>Linearly separable</b> — data a single straight line (or plane) can split. A perceptron can only learn those.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">BIOLOGICAL ↔ ARTIFICIAL</div><div class="panel-sub">an analogy, not a copy</div></div>
+          <div class="panel-body">
+            <table class="map-table">
+              <tr><th>Biological</th><th>Artificial</th><th>Meaning</th></tr>
+              <tr><td>Dendrites</td><td>Inputs (x)</td><td>Receive signals</td></tr>
+              <tr><td>Synapse strength</td><td>Weights (w)</td><td>How much each signal matters</td></tr>
+              <tr><td>Cell body</td><td>Sum + bias (z)</td><td>Combine signals, set threshold</td></tr>
+              <tr><td>Axon firing</td><td>Activation f(z)</td><td>Decide the output</td></tr>
+              <tr><td>Axon terminal</td><td>Output (a)</td><td>Pass signal onward</td></tr>
+            </table>
+            <p class="micro-note" style="margin-top:10px">Real neurons spike over time and use chemistry; artificial neurons use simple numbers — which makes them easy to compute and train. The analogy is for intuition, not biology.</p>
+          </div>
+        </div>
+
+        <div class="learn-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">GLOSSARY</div>
+              <div class="panel-sub">plain-English definitions</div>
+              <input class="search-input" id="glossarySearch" type="search" placeholder="Filter terms…" aria-label="Filter glossary">
+            </div>
+            <div class="panel-body"><div class="glossary-grid" id="glossaryGrid"></div></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">FAQ</div><div class="panel-sub">questions beginners ask</div></div>
+            <div class="panel-body faq-list">
+              <details>
+                <summary>What is the difference between a neuron and a perceptron?</summary>
+                <p>A neuron is the math unit: weighted sum, bias, activation. A perceptron is a neuron with a step threshold and a specific mistake-driven learning rule from 1958.</p>
+              </details>
+              <details>
+                <summary>Why do we need activation functions?</summary>
+                <p>They add the bend. Without one, stacking layers is the same as multiplying matrices — the whole network collapses into a single linear function and cannot learn shapes like XOR or a circle.</p>
+              </details>
+              <details>
+                <summary>What does training actually change?</summary>
+                <p>Only the parameters: weights and biases. The data, architecture, and activation functions stay fixed. Training nudges the numbers until the outputs match the targets more often.</p>
+              </details>
+              <details>
+                <summary>Why does XOR need a hidden layer?</summary>
+                <p>XOR's two classes sit on opposite corners of a square, so no single straight line can separate them. A hidden layer bends the space first, letting the output layer draw a curved or divided boundary.</p>
+              </details>
+              <details>
+                <summary>Do I need calculus?</summary>
+                <p>Not to start. A derivative is just a slope: it tells you how much the output changes when you nudge an input, and its sign tells you which way to move. Backpropagation applies that idea layer by layer.</p>
+              </details>
+              <details>
+                <summary>Is this how ChatGPT works?</summary>
+                <p>Same family of ideas, different scale. ChatGPT uses transformers with billions of weights, trained by gradient descent. NeuroSim shows the same core pieces — weights, activations, loss, backpropagation — on a scale where every number is visible.</p>
+              </details>
+              <details>
+                <summary>Is anything sent to the internet?</summary>
+                <p>No. The app runs entirely offline. There are no network requests or analytics; only your mission progress is saved in your browser's local storage.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT RAIL: INSPECTOR / STATUS -->
+    <aside class="rail right-rail">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">INSPECTOR</div><div class="panel-sub" id="inspectorSub">live values</div></div>
+        <div class="panel-body" id="inspector" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">MISSION STATUS</div></div>
+        <div class="panel-body">
+          <div class="mission-status" id="missionStatus" aria-live="polite">
+            <div class="mission-status-title" id="msTitle">No mission selected</div>
+            <p class="mission-status-goal" id="msGoal">Select a mission on the left to get a goal.</p>
+            <div class="mission-status-bar"><div class="mission-status-fill" id="msFill"></div></div>
+            <div class="mission-status-foot" id="msFoot">—</div>
+            <div class="mission-status-actions">
+              <button class="btn ghost sm" id="msSetup" hidden>Set up workspace</button>
+              <button class="btn primary sm" id="msNext" hidden>Next mission →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel about-panel">
+        <div class="panel-head"><div class="panel-title">ABOUT</div></div>
+        <div class="panel-body">
+          <p class="micro-note">NeuroSim is an offline learning lab: neurons, perceptrons, and tiny networks you can see and train. No accounts, no telemetry.</p>
+          <p class="micro-note">v1.0.0 · MIT License · open source</p>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <span class="toast-mark" aria-hidden="true">✓</span>
+  <span id="toastText"></span>
+  <button class="btn ghost sm" id="toastNext">Next mission →</button>
+  <button class="icon-btn sm" id="toastClose" aria-label="Dismiss">✕</button>
+</div>
+
+<!-- HELP DIALOG -->
+<dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <h2 id="helpTitle">About NeuroSim</h2>
+    <button class="icon-btn" id="btnCloseHelp" aria-label="Close">✕</button>
+  </div>
+  <p>A hands-on lab for the ideas behind neural networks. Every number is real math computed in your browser — nothing is pre-recorded or faked.</p>
+  <h3>Keyboard shortcuts</h3>
+  <ul class="shortcut-list">
+    <li><kbd>1</kbd>–<kbd>5</kbd> <span>switch workspaces</span></li>
+    <li><kbd>Space</kbd> <span>train / stop in Perceptron and Network</span></li>
+    <li><kbd>R</kbd> <span>reset the current workspace</span></li>
+    <li><kbd>?</kbd> <span>open this panel</span></li>
+    <li><kbd>Esc</kbd> <span>close dialogs</span></li>
+  </ul>
+  <h3>Privacy</h3>
+  <p>Everything runs on this computer. No network requests, no analytics. Only mission progress is stored in browser local storage.</p>
+  <p class="micro-note">Version 1.0.0 · MIT License · <span class="mono">github.com/ClaudeRobbinCR/neuronsim</span></p>
+</dialog>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

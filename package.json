@@ -1,0 +1,34 @@
+{
+  "name": "neuronsim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An offline, interactive lab for learning how neurons, perceptrons, and tiny neural networks work.",
+  "license": "MIT",
+  "homepage": "https://github.com/ClaudeRobbinCR/neuronsim#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ClaudeRobbinCR/neuronsim.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ClaudeRobbinCR/neuronsim/issues"
+  },
+  "keywords": [
+    "neural-networks",
+    "perceptron",
+    "machine-learning",
+    "education",
+    "learning",
+    "offline",
+    "vanilla-javascript"
+  ],
+  "scripts": {
+    "test": "node tests/engine.test.mjs && node tests/syntax.check.mjs",
+    "test:engine": "node tests/engine.test.mjs",
+    "test:syntax": "node tests/syntax.check.mjs",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build.ps1",
+    "build:shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build.ps1 -Shortcut"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
